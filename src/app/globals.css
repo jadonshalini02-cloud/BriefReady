@@ -1,0 +1,98 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap");
+@import "tailwindcss";
+
+/*
+  BriefReady design system, matching the tako dashboard reference:
+  warm cream atmosphere, plum primary, peach accents, serif display headings,
+  soft white cards. Component logic is unchanged; only tokens and styles.
+*/
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+
+  /* Warm neutrals (text, borders, surfaces) */
+  --color-slate-50: #faf7f3;
+  --color-slate-100: #f2ece4;
+  --color-slate-200: #e8e0d5;
+  --color-slate-300: #d6cdbf;
+  --color-slate-400: #a89e91;
+  --color-slate-500: #817668;
+  --color-slate-600: #5f554b;
+  --color-slate-700: #443c35;
+  --color-slate-800: #2e2823;
+  --color-slate-900: #221a20;
+  --color-slate-950: #161116;
+
+  /* Plum accent scale (used by existing violet classes) */
+  --color-violet-50: #f9f2f7;
+  --color-violet-100: #f0e3ed;
+  --color-violet-200: #e3cadb;
+  --color-violet-300: #c99fbd;
+  --color-violet-400: #a8719a;
+  --color-violet-500: #7e4a72;
+  --color-violet-600: #5e2b59;
+  --color-violet-700: #4c2148;
+  --color-violet-800: #3a1a38;
+  --color-violet-900: #2a1229;
+
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
+
+  --shadow-xs: 0 1px 2px rgba(60, 35, 45, 0.04);
+  --shadow-sm: 0 1px 2px rgba(60, 35, 45, 0.04), 0 10px 24px -12px rgba(60, 35, 45, 0.12);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: #221a20;
+    background-color: #f4eee6;
+    background-image: radial-gradient(1100px 620px at 100% -5%, #f9dfd0 0%, rgba(249, 223, 208, 0) 65%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5e2b59;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Section and page titles: serif, as in the reference */
+  .tk-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+    color: #221a20;
+  }
+
+  .tk-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9b7b67;
+  }
+
+  .tk-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    color: #221a20;
+  }
+}
