@@ -40,6 +40,11 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    console.error("[analysis] Request failed", {
+      type: error instanceof Error ? error.name : "UnknownError",
+      status: error instanceof AnalysisServiceError ? error.statusCode : 500,
+      details: error instanceof AnalysisServiceError ? error.details : undefined,
+    });
     if (error instanceof AnalysisServiceError) {
       return NextResponse.json(
         {

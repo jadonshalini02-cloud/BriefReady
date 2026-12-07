@@ -56,7 +56,7 @@ export function Header({ hasResults = false }: HeaderProps) {
             Every label <em className="italic text-peach-300">traces back</em> to the request.
           </p>
           <p className="mt-2 text-xs leading-relaxed text-violet-100">
-            Powered by Gemini. Requests are analyzed transiently and never stored permanently.
+            Powered by Gemini. Save a project file to keep a copy on your device.
           </p>
         </div>
       </div>

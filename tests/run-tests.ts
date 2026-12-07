@@ -257,7 +257,7 @@ async function testGeminiConfigAndMissingKeyError() {
     delete process.env.GEMINI_MODEL;
 
     const defaultCfg = getGeminiConfig();
-    assert.equal(defaultCfg.model, "gemini-2.5-flash");
+    assert.equal(defaultCfg.model, "gemini-3.5-flash-lite");
 
     process.env.GEMINI_MODEL = "gemini-2.5-pro";
     assert.equal(getGeminiConfig().model, "gemini-2.5-pro");
@@ -266,9 +266,8 @@ async function testGeminiConfigAndMissingKeyError() {
       () => analyzeProjectRequest(SAMPLE_REQUEST),
       (err: unknown) =>
         err instanceof AnalysisServiceError &&
-        err.statusCode === 500 &&
-        err.message ===
-          "Gemini API key is not configured. Please configure it in .env.local.",
+        err.statusCode === 503 &&
+        err.message.includes("Gemini is not configured"),
     );
   } finally {
     if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;

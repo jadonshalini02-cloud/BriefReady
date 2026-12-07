@@ -41,6 +41,7 @@ export const DraftBriefSchema = z.object({
   budget: z.string().min(1).default("To Be Confirmed"),
   contentOwner: z.string().min(1).default("To Be Confirmed"),
   unresolvedDecisions: z.array(z.string()).default([]),
+  additionalSections: z.array(z.object({ title: z.string().max(150), content: z.string().max(10000) })).max(50).optional(),
 });
 export type DraftBrief = z.infer<typeof DraftBriefSchema>;
 

@@ -1,6 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap");
 @import "tailwindcss";
 
+.print-brief { display: none; }
+@media print {
+  body > * { display: none !important; }
+  body:has(.print-brief) > *:has(.print-brief) { display: block !important; }
+  body:has(.print-brief) > *:has(.print-brief) > *:not(.print-brief) { display: none !important; }
+  .print-brief { display: block !important; white-space: pre-wrap; color: #111; background: #fff; font: 12pt/1.5 sans-serif; }
+}
+
 /*
   BriefReady design system, matching the tako dashboard reference:
   warm cream atmosphere, plum primary, peach accents, serif display headings,

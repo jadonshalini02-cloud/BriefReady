@@ -87,7 +87,7 @@ function EditableListSection({
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
               e.preventDefault();
               handleAdd();
             }
@@ -243,7 +243,7 @@ export function EditableBrief({
           />
 
           <EditableListSection
-            label="Confirmed Features"
+            label="Functional Requirements"
             items={brief.features}
             placeholder="Add confirmed feature..."
             emptyHint="No confirmed features yet."
@@ -313,6 +313,19 @@ export function EditableBrief({
               />
             </div>
           </div>
+        </div>
+
+        <div className="space-y-4">
+          {(brief.additionalSections ?? []).map((section, index) => (
+            <div key={index} className="space-y-2 rounded-xl border border-slate-200 p-4">
+              <div className="flex items-center gap-2">
+                <input aria-label={`Section ${index + 1} title`} value={section.title} onChange={(event) => updateField("additionalSections", (brief.additionalSections ?? []).map((item, i) => i === index ? { ...item, title: event.target.value } : item))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-900" />
+                <button type="button" aria-label={`Remove section ${section.title}`} onClick={() => updateField("additionalSections", (brief.additionalSections ?? []).filter((_, i) => i !== index))} className="rounded-lg border border-slate-200 p-2 text-slate-600"><Trash2 className="h-4 w-4" /></button>
+              </div>
+              <textarea aria-label={`${section.title || "Untitled section"} content`} rows={3} value={section.content} onChange={(event) => updateField("additionalSections", (brief.additionalSections ?? []).map((item, i) => i === index ? { ...item, content: event.target.value } : item))} className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+            </div>
+          ))}
+          <button type="button" onClick={() => updateField("additionalSections", [...(brief.additionalSections ?? []), { title: "New section", content: "To Be Confirmed" }])} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700"><Plus className="h-4 w-4" /> Add section</button>
         </div>
 
         <div className="space-y-4">

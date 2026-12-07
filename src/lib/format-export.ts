@@ -27,7 +27,7 @@ export function formatBriefForCopy(brief: DraftBrief): string {
     "CONFIRMED SCOPE",
     formatList(brief.scope),
     "",
-    "CONFIRMED FEATURES",
+    "FUNCTIONAL REQUIREMENTS", 
     formatList(brief.features),
     "",
     "DELIVERABLES",
@@ -40,6 +40,7 @@ export function formatBriefForCopy(brief: DraftBrief): string {
     "",
     "UNRESOLVED DECISIONS",
     formatList(brief.unresolvedDecisions, "None"),
+    ...(brief.additionalSections ?? []).flatMap((section) => ["", section.title.trim() || "UNTITLED SECTION", section.content.trim() || "To Be Confirmed"]),
   ].join("\n");
 }
 

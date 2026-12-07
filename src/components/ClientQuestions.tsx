@@ -8,6 +8,11 @@ interface ClientQuestionsProps {
   questions: QuestionItem[];
   onCopyQuestions: () => void;
   copied: boolean;
+  answers: Record<string, string>;
+  onAnswerChange: (question: string, value: string) => void;
+  onQuestionChange: (index: number, value: string) => void;
+  onReanalyze: () => void;
+  isLoading: boolean;
 }
 
 const PRIORITY_SECTIONS: Array<{
@@ -40,6 +45,11 @@ export function ClientQuestions({
   questions,
   onCopyQuestions,
   copied,
+  answers,
+  onAnswerChange,
+  onQuestionChange,
+  onReanalyze,
+  isLoading,
 }: ClientQuestionsProps) {
   const grouped = groupQuestionsByPriority(questions);
 
@@ -87,6 +97,7 @@ export function ClientQuestions({
         </button>
       </div>
 
+      <button type="button" onClick={onReanalyze} disabled={isLoading || !Object.values(answers).some((answer) => answer.trim())} className="mb-4 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">Update analysis with answers</button>
       {questions.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-slate-500">
           No clarification questions needed for this request.
@@ -116,9 +127,10 @@ export function ClientQuestions({
                       key={`${key}-${idx}`}
                       className={`rounded-xl border border-slate-200 border-l-4 ${borderClass} bg-slate-50/50 px-4 py-3`}
                     >
-                      <p className="text-sm font-medium text-slate-900">
-                        {item.question}
-                      </p>
+                      <label className="sr-only" htmlFor={`question-${key}-${idx}`}>Edit question</label>
+                      <textarea id={`question-${key}-${idx}`} rows={2} value={item.question} onChange={(event) => onQuestionChange(questions.indexOf(item), event.target.value)} className="w-full resize-y rounded-lg border border-slate-200 bg-white p-2 text-sm font-medium text-slate-900" />
+                      <label className="mt-2 block text-xs font-medium text-slate-600" htmlFor={`answer-${key}-${idx}`}>Client answer</label>
+                      <textarea id={`answer-${key}-${idx}`} rows={2} value={answers[item.question] ?? ""} onChange={(event) => onAnswerChange(item.question, event.target.value)} placeholder="Add the client’s answer" className="mt-1 w-full resize-y rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-900" />
                       <p className="mt-1 text-xs text-slate-500">
                         Related to:{" "}
                         <span className="font-medium text-slate-700">

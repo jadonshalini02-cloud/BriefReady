@@ -101,7 +101,7 @@ export function RequestInput({
           </span>
           <span className="hidden text-slate-300 sm:inline">|</span>
           <span className="hidden text-slate-400 sm:inline">
-            Requests are analyzed transiently and never stored permanently.
+            Requests are not saved automatically. Export a project file to keep your work.
           </span>
         </div>
 
@@ -109,7 +109,7 @@ export function RequestInput({
           <button
             type="button"
             onClick={onClear}
-            disabled={isLoading && !value}
+            disabled={isLoading}
             className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw className="h-4 w-4 text-slate-500" aria-hidden="true" />

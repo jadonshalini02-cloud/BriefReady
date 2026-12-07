@@ -9,6 +9,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { Header } from "@/components/Header";
 import { OriginalRequestView } from "@/components/OriginalRequestView";
 import { RequestInput } from "@/components/RequestInput";
+import { ProjectFileControls } from "@/components/ProjectFileControls";
 import { StatsRow } from "@/components/StatsRow";
 import { ReviewPanel } from "@/components/ReviewPanel";
 import {
@@ -59,6 +60,7 @@ export default function HomePage() {
   const [analyzedText, setAnalyzedText] = useState("");
   const [analysis, setAnalysis] = useState<BriefAnalysis | null>(null);
   const [editableBrief, setEditableBrief] = useState<DraftBrief | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const [selectedHighlight, setSelectedHighlight] =
     useState<HighlightMetadata | null>(null);
@@ -105,8 +107,10 @@ export default function HomePage() {
     );
   }, [analysis, editableBrief]);
 
-  const handleAnalyze = useCallback(async () => {
-    const trimmed = requestText.trim();
+  const handleAnalyze = useCallback(async (withAnswers = false) => {
+    const answerText = withAnswers ? Object.entries(answers).filter(([, value]) => value.trim()).map(([question, value]) => `Question: ${question}\nClient answer: ${value.trim()}`).join("\n\n") : "";
+    const trimmed = [requestText.trim(), answerText && `Client clarifications:\n${answerText}`].filter(Boolean).join("\n\n");
+    if (analysis && isBriefEdited && !window.confirm("This will replace your current brief edits. Save a project file first if you want to keep them. Continue?")) return;
     if (!trimmed) {
       setValidationError(
         "Please paste a client project request before generating a brief.",
@@ -114,7 +118,7 @@ export default function HomePage() {
       return;
     }
 
-    if (requestText.length > 15000) {
+    if (trimmed.length > 15000) {
       setValidationError(
         "Project request is too long (maximum 15,000 characters).",
       );
@@ -140,7 +144,7 @@ export default function HomePage() {
         payload = await response.json();
       } catch {
         throw new Error(
-          "The server returned an invalid JSON response. Please try again.",
+          `The analysis service returned an unexpected response (HTTP ${response.status}). Please try again or contact the project administrator.`, 
         );
       }
 
@@ -172,9 +176,13 @@ export default function HomePage() {
         return;
       }
 
+      const additionalSections = ["Goals and Objectives", "Target Audience", "Non-Functional Requirements", "Technology Preferences", "Unclear Requirements", "Missing Information", "Next Steps"].map((title) => ({ title, content: title === "Unclear Requirements" ? parsed.data.unclear.map((item) => `${item.text}: ${item.reason}`).join("\n") || "To Be Confirmed" : title === "Missing Information" ? parsed.data.missing.map((item) => `${item.field}: ${item.reason}`).join("\n") || "To Be Confirmed" : "To Be Confirmed" }));
+      const result = { ...parsed.data, draftBrief: { ...parsed.data.draftBrief, additionalSections } };
+      if (withAnswers) setRequestText(trimmed);
       setAnalyzedText(trimmed);
-      setAnalysis(parsed.data);
-      setEditableBrief(parsed.data.draftBrief);
+      setAnalysis(result);
+      setEditableBrief(result.draftBrief);
+      setAnswers({});
     } catch (error) {
       const rawMessage =
         error instanceof Error ? error.message : "";
@@ -190,7 +198,7 @@ export default function HomePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [requestText]);
+  }, [requestText, answers, analysis, isBriefEdited]);
 
   const handleLoadSample = useCallback(() => {
     setRequestText(SAMPLE_REQUEST);
@@ -199,16 +207,18 @@ export default function HomePage() {
   }, []);
 
   const handleClear = useCallback(() => {
+    if ((analysis || requestText.trim()) && !window.confirm("Clear this workspace? Save a project file first if you want to keep your work.")) return;
     setRequestText("");
     setAnalyzedText("");
     setAnalysis(null);
     setEditableBrief(null);
+    setAnswers({});
     setSelectedHighlight(null);
     setValidationError(null);
     setApiError(null);
     setCopiedTarget(null);
     setToastMessage(null);
-  }, []);
+  }, [analysis, requestText]);
 
   const handleCopyBrief = useCallback(async () => {
     if (!editableBrief) return;
@@ -242,6 +252,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="print-brief">{editableBrief ? formatBriefForCopy(editableBrief) : ""}</div>
       <Header hasResults={Boolean(analysis && editableBrief)} />
 
       {toastMessage && (
@@ -266,6 +277,12 @@ export default function HomePage() {
           </p>
         </section>
 
+        <ProjectFileControls requestText={requestText} analyzedText={analyzedText} analysis={analysis} brief={editableBrief} answers={answers} onMessage={setToastMessage} onOpen={(project) => {
+          if ((requestText || analysis) && !window.confirm("Opening a project will replace the current workspace. Continue?")) return false;
+          setRequestText(project.requestText); setAnalyzedText(project.analyzedText); setAnalysis(project.analysis); setEditableBrief(project.brief); setAnswers(project.answers); setApiError(null); setValidationError(null); setSelectedHighlight(null);
+          return true;
+        }} />
+
         <StatsRow
           confirmed={analysis ? analysis.confirmed.length : null}
           unclear={analysis ? analysis.unclear.length : null}
@@ -283,7 +300,7 @@ export default function HomePage() {
               setValidationError(null);
             }
           }}
-          onGenerate={handleAnalyze}
+          onGenerate={() => handleAnalyze()}
           onClear={handleClear}
           onLoadSample={handleLoadSample}
           isLoading={isLoading}
@@ -320,7 +337,7 @@ export default function HomePage() {
           <ErrorBanner
             message={apiError.message}
             details={apiError.details}
-            onRetry={handleAnalyze}
+            onRetry={() => handleAnalyze()}
             isRetrying={isLoading}
           />
         )}
@@ -356,6 +373,15 @@ export default function HomePage() {
                   questions={analysis.questions}
                   onCopyQuestions={handleCopyQuestions}
                   copied={copiedTarget === "questions"}
+                  answers={answers}
+                  isLoading={isLoading}
+                  onAnswerChange={(question, value) => setAnswers((current) => ({ ...current, [question]: value }))}
+                  onQuestionChange={(index, value) => {
+                    const oldQuestion = analysis.questions[index].question;
+                    setAnalysis({ ...analysis, questions: analysis.questions.map((question, i) => i === index ? { ...question, question: value } : question) });
+                    setAnswers((current) => { const next = { ...current }; if (oldQuestion in next) { next[value] = next[oldQuestion]; delete next[oldQuestion]; } return next; });
+                  }}
+                  onReanalyze={() => handleAnalyze(true)}
                 />
               </div>
 

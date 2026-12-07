@@ -275,8 +275,8 @@ export async function analyzeProjectRequest(
 
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
     throw new AnalysisServiceError(
-      "Gemini API key is not configured. Please configure it in .env.local.",
-      500,
+      "Gemini is not configured. The project administrator needs to configure the server-side Gemini API key before analysis can run.",
+      503,
     );
   }
 
@@ -294,8 +294,19 @@ export async function analyzeProjectRequest(
         responseSchema: GEMINI_RESPONSE_SCHEMA,
       },
     });
+    const finishReason = response.candidates?.[0]?.finishReason;
+    if (finishReason && finishReason !== "STOP") {
+      console.error("[analysis] Gemini stopped before completing output", { model, finishReason });
+      throw new AnalysisServiceError(
+        finishReason === "MAX_TOKENS"
+          ? "The analysis was too long to complete. Try a shorter request."
+          : "Gemini could not complete this analysis. Try rephrasing the request.",
+        502,
+      );
+    }
     rawText = response.text;
   } catch (error) {
+    if (error instanceof AnalysisServiceError) throw error;
     const message =
       error instanceof Error ? error.message : "Unknown Gemini API error";
     const status =
@@ -317,8 +328,9 @@ export async function analyzeProjectRequest(
       );
     }
 
+    console.error("[analysis] Gemini request failed", { model, status, errorName: error instanceof Error ? error.name : "UnknownError" });
     throw new AnalysisServiceError(
-      `Failed to analyze request with Gemini (${model}): ${message}`,
+      "Gemini could not analyze this request. Please try again later.",
       502,
     );
   }
