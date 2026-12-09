@@ -97,7 +97,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [https://brief-ready-dusky.vercel.app?utm_source=chatgpt.com] in your browser.
 
 ### 4. Run checks and tests
 
